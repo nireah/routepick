@@ -1,12 +1,12 @@
 const B="https://coda.io/apis/v1";
 // ▼ 테이블 이름 대신 ID(예: "grid-AbCdEf")를 쓰려면 아래 값을 바꾸세요. 기본값은 테이블 이름입니다.
 export const TABLES={
-  creators:"creators",
-  travels:"travels",
-  travel_schedules:"travel_schedules",
-  places:"places",
-  tags:"tags",
-  download_histories:"download_histories",
+  creators:"grid-EB5S-An39K",
+  travels:"grid-6ZJDGFVGVP",
+  travel_schedules:"grid-dpdvXCzkN8",
+  places:"grid--coiTKEsyt",
+  tags:"grid-k3Mmrx0eKK",
+  download_histories:"grid-hyh-2M2YTc",
 };
 const H=()=>({Authorization:`Bearer ${process.env.CODA_API_TOKEN}`,"Content-Type":"application/json"});
 const D=()=>process.env.CODA_DOC_ID;
