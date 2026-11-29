@@ -1,10 +1,10 @@
-import * as mock from "./mock.js";
 export async function loadDB(){
-  try{
-    const r=await fetch("/api/data");if(!r.ok)throw new Error(r.status);
-    return {db:await r.json(),source:"Superhuman Docs"};
-  }catch(e){
-    return {db:{TG:mock.TG,CR:mock.CR,PL:mock.PL,TV:mock.TV,SC:mock.SC},source:"Mock 데이터"};
-  }
+  const r=await fetch("/api/data");
+  const ct=r.headers.get("content-type")||"";
+  if(!ct.includes("json"))throw new Error("/api/data 를 찾을 수 없어요 (api 폴더/Root Directory 확인)");
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.error||("서버 오류 "+r.status));
+  if(!j.TV?.length)throw new Error("travels 테이블에 행이 없어요");
+  return {db:j,source:"Superhuman Docs"};
 }
 export const logDownload=(travel_id,download_type)=>fetch("/api/download",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({travel_id,download_type})}).catch(()=>{});

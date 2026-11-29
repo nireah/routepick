@@ -1,4 +1,4 @@
-import {rows} from "./_coda.js";
+import {rows,TABLES} from "./_coda.js";
 // simple 포맷에서 Relation 컬럼은 '표시 이름' 문자열(또는 배열)로 온다 → 이름으로 행 ID를 찾는다.
 const arr=v=>Array.isArray(v)?v:v?String(v).split(/\s*,\s*/):[];
 const nm=v=>(v&&typeof v==="object"?v.name||v.rowId:v);
@@ -6,8 +6,9 @@ const hm=x=>{const m=String(x||"").match(/(\d{1,2}):(\d{2})/);return m?m[1].padS
 const ts=x=>typeof x==="number"?[x/3600,(x%3600)/60,x%60].map(k=>String(Math.floor(k)).padStart(2,"0")).join(":"):String(x||"00:00:00");
 const num=x=>Number(x)||0;
 export default async function handler(req,res){
+  if(!process.env.CODA_API_TOKEN||!process.env.CODA_DOC_ID)return res.status(500).json({error:"환경변수 CODA_API_TOKEN / CODA_DOC_ID 가 설정되지 않았어요 (설정 후 재배포 필요)"});
   try{
-    const [c,t,s,p,g]=await Promise.all(["creators","travels","travel_schedules","places","tags"].map(rows));
+    const [c,t,s,p,g]=await Promise.all(["creators","travels","travel_schedules","places","tags"].map(k=>rows(TABLES[k])));
     const idOf=list=>new Map(list.map(r=>[r.name,r.id]));
     const cid=idOf(c),tid=idOf(t),pid=idOf(p),gid=idOf(g);
     const v=r=>r.values;

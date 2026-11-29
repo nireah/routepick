@@ -2,7 +2,7 @@ import {createContext,useContext,useEffect,useState} from "react";
 import {createPortal} from "react-dom";
 import * as XLSX from "xlsx";
 import {loadDB,logDownload} from "./api.js";
-import {GP} from "./mock.js";
+const GP=["#7b2ff7,#ff4d8d","#00c6ff,#7b2ff7","#ff9a44,#ff4d8d","#11998e,#38ef7d","#f7971e,#ffd200","#5f2c82,#49a09d"];
 import "./styles.css";
 
 const Ctx=createContext();const useC=()=>useContext(Ctx);
@@ -121,11 +121,11 @@ function My(){const {fav,hist,src}=useC();
 
 /* ---------- App ---------- */
 export default function App(){
-  const [db,setDb]=useState(null),[src,setSrc]=useState(""),[loadedAt,setLoadedAt]=useState(0);
+  const [db,setDb]=useState(null),[src,setSrc]=useState(""),[err,setErr]=useState(""),[loadedAt,setLoadedAt]=useState(0);
   const [tab,setTab]=useState("home"),[stack,setStack]=useState([]),[f,setF]=useState({q:"",c:"",co:"",tg:""});
   const [fav,setFav]=usePersist("fav",[]),[hist,setHist]=usePersist("hist",[]),[vc,setVc]=usePersist("vc",{});
   const [msg,setMsg]=useState("");
-  useEffect(()=>{loadDB().then(r=>{setDb(r.db);setSrc(r.source);setLoadedAt(Date.now())})},[]);
+  useEffect(()=>{loadDB().then(r=>{setDb(r.db);setSrc(r.source);setLoadedAt(Date.now())}).catch(e=>setErr(String(e.message)))},[]);
   useEffect(()=>{window.scrollTo(0,0)},[tab,stack.length]);
   const toast=m=>{setMsg(m);setTimeout(()=>setMsg(""),1800)};
   const ctx={db,src,loadedAt,f,setF,fav,hist,vc,toast,
@@ -136,6 +136,6 @@ export default function App(){
     addHist:h=>setHist(a=>[h,...a])};
   const top=stack[stack.length-1],V={travel:Travel,creator:Creator,place:Place},T={home:Home,explore:Explore,saved:Saved,my:My};
   const View=top?V[top[0]]:T[tab];
-  return <Ctx.Provider value={ctx}><div id="app">{db?<View id={top?.[1]}/>:<div className="empty">불러오는 중…</div>}
+  return <Ctx.Provider value={ctx}><div id="app">{db?<View id={top?.[1]}/>:err?<div className="empty" style={{padding:"80px 20px"}}>⚠ 데이터를 불러오지 못했어요<br/><span style={{fontSize:12,wordBreak:"break-all"}}>{err}</span><br/><br/><button className="btn p" onClick={()=>location.reload()}>다시 시도</button></div>:<div className="empty">불러오는 중…</div>}
     <div className="nav">{[["home","🏠","홈"],["explore","🔎","탐색"],["saved","🔖","저장"],["my","👤","MY"]].map(([k,e,l])=><div key={k} className={tab===k?"on":""} onClick={()=>{setTab(k);setStack([])}}><span>{e}</span>{l}</div>)}</div></div>
     <div className={"toast"+(msg?" on":"")}>{msg}</div></Ctx.Provider>}
